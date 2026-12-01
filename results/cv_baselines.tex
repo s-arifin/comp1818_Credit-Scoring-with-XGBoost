@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrr}
+\hline
+Model & CV ROC-AUC mean & CV ROC-AUC std \\
+\hline
+Coin flip & 0.513 & 0.055 \\
+Always good (majority) & 0.500 & 0.000 \\
+Logistic regression & 0.771 & 0.053 \\
+Random forest & 0.791 & 0.036 \\
+XGBoost (default) & 0.771 & 0.041 \\
+\hline
+\end{tabular}
+\caption{Five-fold cross-validated ROC-AUC on the training set.}
+\label{tab:cv}
+\end{table}

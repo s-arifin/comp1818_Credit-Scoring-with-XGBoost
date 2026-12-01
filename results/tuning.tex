@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrr}
+\hline
+Method & Mean best CV AUC & Std across seeds & Best of all runs \\
+\hline
+Grid search & 0.792 & nan & 0.792 \\
+Random search & 0.798 & 0.001 & 0.798 \\
+DFO & 0.799 & 0.001 & 0.800 \\
+\hline
+\end{tabular}
+\caption{Best 3-fold CV ROC-AUC found by each tuning method with a budget of 160 evaluations, over 3 seed(s).}
+\label{tab:tuning}
+\end{table}
