@@ -588,17 +588,19 @@ labels = [f"{name} (n={int(fairness.loc[(k, g), 'Applicants'])})" for k, g, name
 all_rate = [fairness.loc[(k, g), "Rejection rate"] for k, g, _ in order]
 good_rate = [fairness.loc[(k, g), "Good applicants wrongly rejected"] for k, g, _ in order]
 
-fig, ax = plt.subplots(figsize=(5.2, 3.2))
-pos, h = np.arange(len(order))[::-1], 0.36
+fig, ax = plt.subplots(figsize=(5.0, 2.5))
+pos, h = np.arange(len(order))[::-1], 0.32
 bars_all = ax.barh(pos + h / 2, all_rate, h, color="#3B6496", label="All applicants")
-bars_good = ax.barh(pos - h / 2, good_rate, h, color="#DD8452", label="Applicants labelled good")
+bars_good = ax.barh(pos - h / 2, good_rate, h, color="#D9955B", label="Applicants labelled good")
 for bars in (bars_all, bars_good):
-    ax.bar_label(bars, labels=[f"{v:.0%}" for v in bars.datavalues], padding=2, fontsize=7)
+    ax.bar_label(bars, labels=[f"{v:.0%}" for v in bars.datavalues], padding=2, fontsize=9)
 ax.axhline(1.5, color="lightgrey", lw=0.8)                 # I separate the age groups from the sex groups
-ax.set_yticks(pos, labels, fontsize=8); ax.set_xlim(0, 1)
+ax.set_yticks(pos, labels, fontsize=10); ax.set_xlim(0, 1)
 ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
-ax.set_xlabel("Rejection rate", fontsize=8); ax.tick_params(axis="x", labelsize=7)
-ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7, frameon=False)
+ax.set_xlabel("Rejection rate", fontsize=10); ax.tick_params(axis="x", labelsize=10)
+ax.grid(axis="x", alpha=0.3); ax.set_axisbelow(True)
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=9, frameon=False)
 plt.savefig("figures/fig7_subgroup_rejections.pdf"); plt.show()
 ''')
 
