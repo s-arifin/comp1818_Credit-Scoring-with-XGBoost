@@ -8,20 +8,20 @@ I built this project for COMP1818 Artificial Intelligence Applications. I use th
 | --- | --- |
 | `credit_scoring_dfo.ipynb` | The full experiment, with outputs from the run reported in my coursework. |
 | `build_notebook.py` | The source I use to rebuild the notebook. |
-| `models/xgboost-dfo.joblib` | My fitted DFO-tuned XGBoost pipeline, including preprocessing and the decision threshold. |
+| `models/xgboost-dfo.joblib` | My fitted DFO-tuned XGBoost pipeline, including preprocessing and the decision threshold. The notebook's "Saving my trained model" cell writes this file and checks it. |
 | `data/` | A copy of the input ARFF file and its source information. |
 | `figures/` and `results/` | The figures as PDFs and the result tables as CSV and LaTeX. |
 
 ## Dataset
 
-I use OpenML's `credit-g` dataset (version 1, ID 31). The notebook fetches this version automatically, and I keep a copy of the ARFF in `data/`.
+I use OpenML's `credit-g` dataset (version 1, ID 31). The notebook fetches this version automatically. If OpenML cannot be reached, it loads the identical ARFF copy in `data/` (downloading it from this repository when run in Colab).
 
 - [OpenML credit-g](https://www.openml.org/d/31)
 - Hans Hofmann (1994), [Statlog (German Credit Data)](https://doi.org/10.24432/C5NC77), UCI Machine Learning Repository, CC BY 4.0.
 
 ## Reproducing my results
 
-I ran the notebook with Python 3.14.4 and the library versions in `requirements.txt`. The full run uses `QUICK = False`. I use `QUICK = True` for a shorter run with a smaller search budget and fewer seeds. The notebook writes figures and tables to `figures/` and `results/`. The full run took about four minutes on my machine.
+I ran the notebook with Python 3.14.4 and the library versions in `requirements.txt`. The full run uses `QUICK = False`. I use `QUICK = True` for a shorter run with a smaller search budget and fewer seeds. The notebook writes figures and tables to `figures/` and `results/`, and the trained model to `models/`. The full run took about four minutes on my machine.
 
 For a local run, I install the dependencies, then open the notebook and run all cells.
 

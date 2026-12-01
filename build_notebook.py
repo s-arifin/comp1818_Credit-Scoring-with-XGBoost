@@ -84,13 +84,33 @@ print(f"numpy {np.__version__} | pandas {pd.__version__} | scikit-learn {sklearn
 md(r'''
 ## 1. The data
 
-I load version 1 of OpenML `credit-g`. Each row describes one applicant and is labelled good or bad credit risk. I code bad risk as 1 because I want to measure how well the model catches it.
+I load version 1 of OpenML `credit-g`. Each row describes one applicant and is labelled good or bad credit risk. I code bad risk as 1 because I want to measure how well the model catches it. If OpenML cannot be reached, I load the identical ARFF copy kept in `data/` instead.
 ''')
 
 code(r'''
-data = fetch_openml("credit-g", version=1, as_frame=True)
-X = data.data.copy()
-y = (data.target == "bad").astype(int).rename("bad")   # I encode bad risk as 1 and good risk as 0
+def load_credit_g():
+    try:
+        data = fetch_openml("credit-g", version=1, as_frame=True)
+        return data.data.copy(), data.target
+    except Exception as err:                     # I fall back to my copy of the same file
+        from scipy.io import arff
+        path = "data/dataset_31_credit-g.arff"
+        if not os.path.exists(path):             # In Colab, I download the copy from my repository
+            import urllib.request
+            os.makedirs("data", exist_ok=True)
+            urllib.request.urlretrieve("https://raw.githubusercontent.com/s-arifin/"
+                                       "comp1818_Credit-Scoring-with-XGBoost/main/" + path, path)
+        print(f"OpenML unavailable ({type(err).__name__}), so I load {path}")
+        raw, meta = arff.loadarff(path)
+        frame = pd.DataFrame(raw)
+        for col in meta.names():
+            kind, categories = meta[col]
+            if kind == "nominal":
+                frame[col] = pd.Categorical(frame[col].map(bytes.decode), categories=categories)
+        return frame.drop(columns="class"), frame["class"]
+
+X, target = load_credit_g()
+y = (target == "bad").astype(int).rename("bad")   # I encode bad risk as 1 and good risk as 0
 
 cat_cols = X.select_dtypes(include=["category", "object"]).columns.tolist()
 num_cols = [c for c in X.columns if c not in cat_cols]
@@ -559,6 +579,43 @@ def group_table(col):
 
 fairness = pd.concat({"Age": group_table("Age group"), "Sex": group_table("Sex")})
 fairness.round(3)
+''')
+
+code(r'''
+order = [("Age", "under 25", "Under 25"), ("Age", "25 and over", "Age 25 and over"),
+         ("Sex", "female", "Coded female"), ("Sex", "male", "Coded male")]
+labels = [f"{name} (n={int(fairness.loc[(k, g), 'Applicants'])})" for k, g, name in order]
+all_rate = [fairness.loc[(k, g), "Rejection rate"] for k, g, _ in order]
+good_rate = [fairness.loc[(k, g), "Good applicants wrongly rejected"] for k, g, _ in order]
+
+fig, ax = plt.subplots(figsize=(5.2, 3.2))
+pos, h = np.arange(len(order))[::-1], 0.36
+bars_all = ax.barh(pos + h / 2, all_rate, h, color="#3B6496", label="All applicants")
+bars_good = ax.barh(pos - h / 2, good_rate, h, color="#DD8452", label="Applicants labelled good")
+for bars in (bars_all, bars_good):
+    ax.bar_label(bars, labels=[f"{v:.0%}" for v in bars.datavalues], padding=2, fontsize=7)
+ax.axhline(1.5, color="lightgrey", lw=0.8)                 # I separate the age groups from the sex groups
+ax.set_yticks(pos, labels, fontsize=8); ax.set_xlim(0, 1)
+ax.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+ax.set_xlabel("Rejection rate", fontsize=8); ax.tick_params(axis="x", labelsize=7)
+ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=7, frameon=False)
+plt.savefig("figures/fig7_subgroup_rejections.pdf"); plt.show()
+''')
+
+md(r'''
+### Saving my trained model
+
+I save the DFO-tuned pipeline, including its preprocessing and selected threshold, to `models/xgboost-dfo.joblib`. I then reload it and check that it reproduces the test predictions exactly.
+''')
+
+code(r'''
+import joblib
+os.makedirs("models", exist_ok=True)
+artifact = {"pipeline": fitted[explain_name], "threshold": chosen_threshold[explain_name]}
+joblib.dump(artifact, "models/xgboost-dfo.joblib", compress=3)
+reloaded = joblib.load("models/xgboost-dfo.joblib")
+np.testing.assert_array_equal(reloaded["pipeline"].predict_proba(X_test)[:, 1], test_probs[explain_name])
+print(f"Saved models/xgboost-dfo.joblib (threshold {reloaded['threshold']:.2f}) and checked the reloaded predictions")
 ''')
 
 md(r'''
